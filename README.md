@@ -1,36 +1,202 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Donor Management System (DMS)
+
+A comprehensive donor management system built with Next.js 14+, TypeScript, Prisma, PostgreSQL, and NextAuth.js.
+
+## Features
+
+- **Donor Management**: CRUD operations for donors with search and filtering
+- **Donation Tracking**: Track donations with financial year logic, receipt generation, and status tracking
+- **Campaign Management**: Create and manage fundraising campaigns with progress tracking
+- **Public Campaign Pages**: Public-facing pages where anyone can view campaigns and submit donation requests
+- **Pending Donations**: Admin approval workflow for public donation submissions
+- **Analytics Dashboard**: View fundraising metrics, donor retention, and campaign progress
+- **Mobile-Responsive Design**: Fully responsive UI built with Tailwind CSS and shadcn/ui components
+
+## Tech Stack
+
+- **Framework**: Next.js 16 (App Router)
+- **Language**: TypeScript
+- **Database ORM**: Prisma 6
+- **Database**: PostgreSQL
+- **Authentication**: NextAuth.js (Auth.js)
+- **Styling**: Tailwind CSS 4
+- **UI Components**: shadcn/ui (Radix UI)
+- **Form Handling**: React Hook Form + Zod
+- **Charts**: Recharts
+- **Email**: Resend + React Email
+- **PDF**: @react-pdf/renderer
 
 ## Getting Started
 
-First, run the development server:
+### Prerequisites
 
+- Node.js 18+ and npm
+- PostgreSQL database
+- Environment variables configured
+
+### Installation
+
+1. Clone the repository:
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+git clone <repository-url>
+cd donations
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+2. Install dependencies:
+```bash
+npm install
+```
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+3. Set up environment variables:
+Create a `.env` file in the root directory:
+```env
+DATABASE_URL="postgresql://user:password@localhost:5432/donations"
+NEXTAUTH_SECRET="your-secret-key-here-min-32-chars"
+NEXTAUTH_URL="http://localhost:3000"
+RESEND_API_KEY="your-resend-api-key" # Optional, for email functionality
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+4. Generate Prisma Client:
+```bash
+npm run db:generate
+```
 
-## Learn More
+5. Push database schema:
+```bash
+npm run db:push
+```
 
-To learn more about Next.js, take a look at the following resources:
+6. Seed the database:
+```bash
+npm run db:seed
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+This will create:
+- A default admin user (email: `admin@example.com`, password: `admin123`)
+- Transaction types (Cash, Bank Transfer, Credit Card, Cheque, Online, Other)
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+7. Start the development server:
+```bash
+npm run dev
+```
 
-## Deploy on Vercel
+8. Open [http://localhost:3000](http://localhost:3000) in your browser.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Project Structure
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+```
+app/
+  admin/              # Admin dashboard pages
+    dashboard/        # Analytics dashboard
+    donors-management/
+    donations-management/
+    campaigns-management/
+    pending-donations/
+    analytics-dashboard/
+  api/
+    admin/           # Admin API routes
+    public/          # Public API routes
+  campaign/          # Public campaign pages
+  login/             # Login page
+components/
+  public/            # Public-facing components
+lib/                 # Utility functions and configurations
+prisma/              # Database schema and migrations
+```
+
+## Default Login Credentials
+
+- **Email**: admin@example.com
+- **Password**: admin123
+
+**⚠️ Important**: Change the default admin password after first login!
+
+## Available Scripts
+
+- `npm run dev` - Start development server
+- `npm run build` - Build for production
+- `npm run start` - Start production server
+- `npm run lint` - Run ESLint
+- `npm run db:generate` - Generate Prisma Client
+- `npm run db:push` - Push schema changes to database
+- `npm run db:migrate` - Create and run migrations
+- `npm run db:seed` - Seed the database
+
+## Features Overview
+
+### Admin Dashboard
+- View key metrics: total funds raised, donors, donations, active campaigns
+- Donor retention statistics
+- Top countries by donation volume
+
+### Donor Management
+- Create, read, update, and delete donors
+- Search and filter by country, donation amount, last donation date
+- View donor detail page with full donation history
+
+### Donation Management
+- Create donations with automatic financial year calculation
+- Generate unique receipt numbers
+- Track receipt sent status
+- Filter by date range, donor, transaction type
+
+### Campaign Management
+- Create campaigns with target goals
+- Auto-generate SEO-friendly slugs
+- Link donors to campaigns
+- Track campaign progress (amount raised vs target)
+- Public URL for each campaign
+
+### Public Campaign Pages
+- View all active campaigns
+- Individual campaign pages with donation form
+- Submit donation requests (pending admin approval)
+- No authentication required
+
+### Pending Donations
+- Review public donation submissions
+- Approve: Creates donor and donation records automatically
+- Reject: Marks donation as rejected
+- Links donors to campaigns on approval
+
+## Financial Year Logic
+
+The system automatically calculates financial year (FY) based on dates:
+- **FY Period**: April 1 to March 31
+- **Format**: "YYYY-YY" (e.g., "2024-25" for April 1, 2024 to March 31, 2025)
+
+## Receipt Number Format
+
+Receipt numbers are auto-generated in the format: `RCP-YYYY-XXXX`
+- `YYYY`: First year of the financial year
+- `XXXX`: Sequential number (zero-padded)
+
+## Database Schema
+
+### Key Models
+- **User**: Admin users for authentication
+- **Donor**: Donor information
+- **Donation**: Individual donations with financial year tracking
+- **Campaign**: Fundraising campaigns
+- **TransactionType**: Payment methods (Cash, Bank Transfer, etc.)
+- **PendingDonation**: Public donation submissions awaiting approval
+
+## Development Notes
+
+- The project uses Next.js App Router with Server Components for data fetching
+- Client components are used for interactive UI elements
+- API routes handle all data mutations
+- Form validation uses Zod schemas
+- Error handling uses custom error classes
+
+## Deployment
+
+1. Set up a PostgreSQL database (e.g., on Railway, Supabase, or Vercel Postgres)
+2. Configure environment variables in your hosting platform
+3. Run database migrations: `npm run db:push`
+4. Seed the database: `npm run db:seed`
+5. Deploy to Vercel or your preferred platform
+
+## License
+
+Private - All rights reserved

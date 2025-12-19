@@ -1,0 +1,113 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  ADMIN
+}
+
+enum PendingDonationStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+model User {
+  id           String   @id @default(uuid())
+  email        String   @unique
+  passwordHash String
+  name         String
+  role         Role
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@index([email])
+}
+
+model Donor {
+  id            String     @id @default(cuid())
+  name          String
+  emailAddress  String?    @unique
+  phoneNumber   String?
+  address       String?    @db.Text
+  country       String
+  remarks       String?    @db.Text
+  donations     Donation[]
+  campaigns     Campaign[] @relation("DonorCampaigns")
+  createdAt     DateTime   @default(now())
+  updatedAt     DateTime   @updatedAt
+
+  @@index([emailAddress])
+  @@index([country])
+}
+
+model TransactionType {
+  id        String     @id @default(cuid())
+  name      String     @unique
+  donations Donation[]
+
+  @@index([name])
+}
+
+model Donation {
+  id                String          @id @default(cuid())
+  date              DateTime
+  amount            Decimal         @db.Decimal(10, 2)
+  receiptNo         String?         @unique
+  receiptSent       Boolean         @default(false)
+  onAccount         String          // e.g., General Fund, Medical, Education
+  transactionType   TransactionType @relation(fields: [transactionTypeId], references: [id])
+  transactionTypeId String
+  donor             Donor           @relation(fields: [donorId], references: [id])
+  donorId           String
+  fy                String          // Logic: "2024-25" based on date
+  createdAt         DateTime        @default(now())
+
+  @@index([donorId])
+  @@index([date])
+  @@index([fy])
+  @@index([receiptNo])
+}
+
+model Campaign {
+  id          String   @id @default(cuid())
+  title       String
+  description String   @db.Text
+  targetGoal  Decimal? @db.Decimal(12, 2)
+  slug        String   @unique
+  donors      Donor[]  @relation("DonorCampaigns")
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  pendingDonations PendingDonation[]
+
+  @@index([slug])
+  @@index([isActive])
+}
+
+model PendingDonation {
+  id            String              @id @default(cuid())
+  campaignId    String
+  campaign      Campaign            @relation(fields: [campaignId], references: [id])
+  donorName     String
+  emailAddress  String
+  phoneNumber   String?
+  country       String
+  amount        Decimal             @db.Decimal(10, 2)
+  remarks       String?             @db.Text
+  status        PendingDonationStatus @default(PENDING)
+  createdAt     DateTime            @default(now())
+  updatedAt     DateTime            @updatedAt
+
+  @@index([campaignId])
+  @@index([status])
+  @@index([emailAddress])
+}

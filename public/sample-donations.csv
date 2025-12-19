@@ -1,0 +1,10 @@
+date,amount,donorName,transactionType,onAccount,receiptSent
+2024-05-15,100.00,Alice Johnson,Cash,General Fund,false
+2024-04-20,50.00,Bob Smith,Cash,Education,false
+2024-05-22,75.00,Charlie Brown,Bank Transfer,General Fund,false
+2024-06-25,300.00,Diana Prince,Online,Medical,true
+2024-08-05,120.00,Eve Williams,Online,General Fund,false
+2024-09-11,80.00,Frank Miller,Cash,General Fund,false
+2024-11-03,25.00,Henry Davis,Cash,General Fund,false
+2024-12-10,200.00,Ivy Martinez,Online,Education,false
+2024-12-20,175.00,Alice Johnson,Credit Card,General Fund,false

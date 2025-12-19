@@ -1,0 +1,11 @@
+name,emailAddress,phoneNumber,address,country,remarks
+Alice Johnson,alice.johnson@example.com,+1-555-1001,"123 Oak Street, New York, NY 10001",United States,Regular monthly donor
+Bob Smith,bob.smith@example.com,+1-555-1002,"456 Maple Avenue, Los Angeles, CA 90001",United States,First-time donor
+Charlie Brown,charlie.brown@example.com,+44-20-7946-1001,"78 High Street, London, SW1A 1AA",United Kingdom,Prefers email communication
+Diana Prince,diana.prince@example.com,+1-555-1003,"321 Elm Drive, Chicago, IL 60601",United States,Foundation donor
+Eve Williams,eve.williams@example.com,+44-20-7946-1002,"12 Park Lane, Manchester, M1 1AA",United Kingdom,
+Frank Miller,frank.miller@example.com,+1-555-1004,"789 Pine Road, Boston, MA 02101",United States,Corporate matching available
+Grace Lee,grace.lee@example.com,+91-11-2345-1001,"45 Connaught Place, New Delhi, 110001",India,Interested in education programs
+Henry Davis,henry.davis@example.com,+34-91-123-1001,"Calle Gran Vía, 15, Madrid, 28013",Spain,
+Ivy Martinez,ivy.martinez@example.com,+1-555-1005,"654 Cedar Boulevard, Seattle, WA 98101",United States,Anonymous donor preference
+Jack Wilson,jack.wilson@example.com,+61-2-9374-1001,"56 George Street, Sydney, NSW 2000",Australia,Large donations

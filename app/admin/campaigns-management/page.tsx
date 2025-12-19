@@ -1,14 +1,14 @@
-import { getServerSession } from 'next-auth'
-import { authOptions } from '@/lib/auth'
-import { redirect } from 'next/navigation'
-import CampaignsManagementClient from './CampaignsManagementClient'
-import { prisma } from '@/lib/prisma'
+import { getServerSession } from "next-auth";
+import { authOptions } from "@/lib/auth";
+import { redirect } from "next/navigation";
+import CampaignsManagementClient from "./CampaignsManagementClient";
+import { prisma } from "@/lib/prisma";
 
 export default async function CampaignsManagementPage() {
-  const session = await getServerSession(authOptions)
+  const session = await getServerSession(authOptions);
 
-  if (!session || session.user.role !== 'ADMIN') {
-    redirect('/login')
+  if (!session || session.user.role !== "ADMIN") {
+    redirect("/login");
   }
 
   const campaigns = await prisma.campaign.findMany({
@@ -17,8 +17,8 @@ export default async function CampaignsManagementPage() {
         select: { donors: true, pendingDonations: true },
       },
     },
-    orderBy: { createdAt: 'desc' },
-  })
+    orderBy: { createdAt: "desc" },
+  });
 
   // Calculate amount raised for each campaign
   const campaignsWithProgress = await Promise.all(
@@ -32,9 +32,12 @@ export default async function CampaignsManagementPage() {
           },
         },
         select: { amount: true },
-      })
+      });
 
-      const amountRaised = donations.reduce((sum, d) => sum + Number(d.amount), 0)
+      const amountRaised = donations.reduce(
+        (sum, d) => sum + Number(d.amount),
+        0
+      );
 
       return {
         ...campaign,
@@ -43,10 +46,9 @@ export default async function CampaignsManagementPage() {
         progressPercentage: campaign.targetGoal
           ? (amountRaised / Number(campaign.targetGoal)) * 100
           : null,
-      }
+      };
     })
-  )
+  );
 
-  return <CampaignsManagementClient campaigns={campaignsWithProgress} />
+  return <CampaignsManagementClient campaigns={campaignsWithProgress} />;
 }
-

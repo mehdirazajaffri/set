@@ -1,5 +1,5 @@
-import { prisma } from '@/lib/prisma'
-import CampaignListClient from './CampaignListClient'
+import { prisma } from "@/lib/prisma";
+import CampaignListClient from "./CampaignListClient";
 
 export default async function CampaignListPage() {
   const campaigns = await prisma.campaign.findMany({
@@ -12,8 +12,8 @@ export default async function CampaignListPage() {
       targetGoal: true,
       createdAt: true,
     },
-    orderBy: { createdAt: 'desc' },
-  })
+    orderBy: { createdAt: "desc" },
+  });
 
   // Calculate amount raised for each campaign
   const campaignsWithProgress = await Promise.all(
@@ -27,9 +27,12 @@ export default async function CampaignListPage() {
           },
         },
         select: { amount: true },
-      })
+      });
 
-      const amountRaised = donations.reduce((sum, d) => sum + Number(d.amount), 0)
+      const amountRaised = donations.reduce(
+        (sum, d) => sum + Number(d.amount),
+        0
+      );
 
       return {
         ...campaign,
@@ -38,10 +41,9 @@ export default async function CampaignListPage() {
         progressPercentage: campaign.targetGoal
           ? (amountRaised / Number(campaign.targetGoal)) * 100
           : null,
-      }
+      };
     })
-  )
+  );
 
-  return <CampaignListClient campaigns={campaignsWithProgress} />
+  return <CampaignListClient campaigns={campaignsWithProgress} />;
 }
-

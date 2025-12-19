@@ -1,5 +1,5 @@
-import { NextRequest } from 'next/server'
-import { prisma } from '@/lib/prisma'
+import { NextRequest } from "next/server";
+import { prisma } from "@/lib/prisma";
 
 export async function GET(req: NextRequest) {
   try {
@@ -13,8 +13,8 @@ export async function GET(req: NextRequest) {
         targetGoal: true,
         createdAt: true,
       },
-      orderBy: { createdAt: 'desc' },
-    })
+      orderBy: { createdAt: "desc" },
+    });
 
     // Calculate amount raised for each campaign
     const campaignsWithProgress = await Promise.all(
@@ -28,9 +28,12 @@ export async function GET(req: NextRequest) {
             },
           },
           select: { amount: true },
-        })
+        });
 
-        const amountRaised = donations.reduce((sum, d) => sum + Number(d.amount), 0)
+        const amountRaised = donations.reduce(
+          (sum, d) => sum + Number(d.amount),
+          0
+        );
 
         return {
           ...campaign,
@@ -38,17 +41,16 @@ export async function GET(req: NextRequest) {
           progressPercentage: campaign.targetGoal
             ? (amountRaised / Number(campaign.targetGoal)) * 100
             : null,
-        }
+        };
       })
-    )
+    );
 
-    return Response.json({ campaigns: campaignsWithProgress })
+    return Response.json({ campaigns: campaignsWithProgress });
   } catch (error) {
-    console.error('Error fetching campaigns:', error)
+    console.error("Error fetching campaigns:", error);
     return Response.json(
-      { error: 'Failed to fetch campaigns' },
+      { error: "Failed to fetch campaigns" },
       { status: 500 }
-    )
+    );
   }
 }
-

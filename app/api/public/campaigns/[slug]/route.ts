@@ -1,13 +1,13 @@
-import { NextRequest } from 'next/server'
-import { NotFoundError, handleApiError } from '@/lib/errors'
-import { prisma } from '@/lib/prisma'
+import { NextRequest } from "next/server";
+import { NotFoundError, handleApiError } from "@/lib/errors";
+import { prisma } from "@/lib/prisma";
 
 export async function GET(
   req: NextRequest,
   { params }: { params: Promise<{ slug: string }> }
 ) {
   try {
-    const { slug } = await params
+    const { slug } = await params;
     const campaign = await prisma.campaign.findUnique({
       where: { slug, isActive: true },
       select: {
@@ -18,10 +18,10 @@ export async function GET(
         targetGoal: true,
         createdAt: true,
       },
-    })
+    });
 
     if (!campaign) {
-      throw new NotFoundError('Campaign not found')
+      throw new NotFoundError("Campaign not found");
     }
 
     // Calculate amount raised
@@ -34,9 +34,12 @@ export async function GET(
         },
       },
       select: { amount: true },
-    })
+    });
 
-    const amountRaised = donations.reduce((sum, d) => sum + Number(d.amount), 0)
+    const amountRaised = donations.reduce(
+      (sum, d) => sum + Number(d.amount),
+      0
+    );
 
     return Response.json({
       ...campaign,
@@ -44,9 +47,8 @@ export async function GET(
       progressPercentage: campaign.targetGoal
         ? (amountRaised / Number(campaign.targetGoal)) * 100
         : null,
-    })
+    });
   } catch (error) {
-    return handleApiError(error)
+    return handleApiError(error);
   }
 }
-

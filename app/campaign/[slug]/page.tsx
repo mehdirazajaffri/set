@@ -1,13 +1,13 @@
-import { prisma } from '@/lib/prisma'
-import { notFound } from 'next/navigation'
-import CampaignDetailClient from './CampaignDetailClient'
+import { prisma } from "@/lib/prisma";
+import { notFound } from "next/navigation";
+import CampaignDetailClient from "./CampaignDetailClient";
 
 export default async function CampaignDetailPage({
   params,
 }: {
-  params: Promise<{ slug: string }>
+  params: Promise<{ slug: string }>;
 }) {
-  const { slug } = await params
+  const { slug } = await params;
   const campaign = await prisma.campaign.findUnique({
     where: { slug, isActive: true },
     select: {
@@ -18,10 +18,10 @@ export default async function CampaignDetailPage({
       targetGoal: true,
       createdAt: true,
     },
-  })
+  });
 
   if (!campaign) {
-    notFound()
+    notFound();
   }
 
   // Calculate amount raised
@@ -34,9 +34,9 @@ export default async function CampaignDetailPage({
       },
     },
     select: { amount: true },
-  })
+  });
 
-  const amountRaised = donations.reduce((sum, d) => sum + Number(d.amount), 0)
+  const amountRaised = donations.reduce((sum, d) => sum + Number(d.amount), 0);
 
   const campaignWithProgress = {
     ...campaign,
@@ -45,8 +45,7 @@ export default async function CampaignDetailPage({
     progressPercentage: campaign.targetGoal
       ? (amountRaised / Number(campaign.targetGoal)) * 100
       : null,
-  }
+  };
 
-  return <CampaignDetailClient campaign={campaignWithProgress} />
+  return <CampaignDetailClient campaign={campaignWithProgress} />;
 }
-

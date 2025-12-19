@@ -1,25 +1,25 @@
-import { NextRequest } from 'next/server'
-import { getServerSession } from 'next-auth'
-import { authOptions } from '@/lib/auth'
-import { ForbiddenError, handleApiError } from '@/lib/errors'
-import { paginationSchema } from '@/lib/validators'
-import { prisma } from '@/lib/prisma'
+import { NextRequest } from "next/server";
+import { getServerSession } from "next-auth";
+import { authOptions } from "@/lib/auth";
+import { ForbiddenError, handleApiError } from "@/lib/errors";
+import { paginationSchema } from "@/lib/validators";
+import { prisma } from "@/lib/prisma";
 
 export async function GET(req: NextRequest) {
   try {
-    const session = await getServerSession(authOptions)
+    const session = await getServerSession(authOptions);
 
-    if (!session || session.user.role !== 'ADMIN') {
-      throw new ForbiddenError('Admin access required')
+    if (!session || session.user.role !== "ADMIN") {
+      throw new ForbiddenError("Admin access required");
     }
 
-    const { searchParams } = new URL(req.url)
-    const status = searchParams.get('status')
-    const pagination = paginationSchema.parse(Object.fromEntries(searchParams))
+    const { searchParams } = new URL(req.url);
+    const status = searchParams.get("status");
+    const pagination = paginationSchema.parse(Object.fromEntries(searchParams));
 
-    const where: any = {}
+    const where: any = {};
     if (status) {
-      where.status = status
+      where.status = status;
     }
 
     const [pendingDonations, total] = await Promise.all([
@@ -34,12 +34,12 @@ export async function GET(req: NextRequest) {
             },
           },
         },
-        orderBy: { createdAt: 'desc' },
+        orderBy: { createdAt: "desc" },
         skip: (pagination.page - 1) * pagination.limit,
         take: pagination.limit,
       }),
       prisma.pendingDonation.count({ where }),
-    ])
+    ]);
 
     return Response.json({
       pendingDonations,
@@ -49,9 +49,8 @@ export async function GET(req: NextRequest) {
         total,
         totalPages: Math.ceil(total / pagination.limit),
       },
-    })
+    });
   } catch (error) {
-    return handleApiError(error)
+    return handleApiError(error);
   }
 }
-

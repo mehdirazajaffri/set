@@ -74,7 +74,7 @@ export default async function DonationsManagementPage({
     ];
   }
 
-  const [donations, total, transactionTypes, donors] = await Promise.all([
+  const [donations, total, transactionTypes, donors, onAccountValues] = await Promise.all([
     prisma.donation.findMany({
       where,
       include: {
@@ -103,6 +103,15 @@ export default async function DonationsManagementPage({
       },
       orderBy: { name: "asc" },
     }),
+    prisma.donation.findMany({
+      select: {
+        onAccount: true,
+      },
+      distinct: ["onAccount"],
+      orderBy: {
+        onAccount: "asc",
+      },
+    }),
   ]);
 
   // Convert Decimal to number for client component serialization
@@ -111,6 +120,13 @@ export default async function DonationsManagementPage({
     amount: Number(donation.amount),
     date: donation.date.toISOString(),
   }));
+
+  // Extract unique onAccount values
+  const uniqueOnAccountValues = onAccountValues
+    .map((d) => d.onAccount)
+    .filter((value): value is string => value !== null && value !== undefined)
+    .filter((value, index, self) => self.indexOf(value) === index)
+    .sort();
 
   return (
     <DonationsManagementClient
@@ -123,6 +139,7 @@ export default async function DonationsManagementPage({
       }}
       transactionTypes={transactionTypes}
       donors={donors}
+      onAccountOptions={uniqueOnAccountValues}
       initialFilters={{
         donorId: (params.donorId as string) || "",
         transactionTypeId: (params.transactionTypeId as string) || "",

@@ -63,7 +63,7 @@ model Donation {
   amount            Decimal         @db.Decimal(10, 2)
   receiptNo         String?         @unique
   receiptSent       Boolean         @default(false)
-  onAccount         String          // e.g., General Fund, Medical, Education
+  onAccount         String          
   transactionType   TransactionType @relation(fields: [transactionTypeId], references: [id])
   transactionTypeId String
   donor             Donor           @relation(fields: [donorId], references: [id])

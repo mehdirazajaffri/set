@@ -58,12 +58,14 @@ export default function DonationsManagementClient({
   initialPagination,
   transactionTypes,
   donors,
+  onAccountOptions,
   initialFilters,
 }: {
   initialDonations: Donation[];
   initialPagination: Pagination;
   transactionTypes: TransactionType[];
   donors: Donor[];
+  onAccountOptions: string[];
   initialFilters: {
     donorId: string;
     transactionTypeId: string;
@@ -97,7 +99,7 @@ export default function DonationsManagementClient({
     amount: "",
     donorId: "",
     transactionTypeId: "",
-    onAccount: "General Fund",
+    onAccount: onAccountOptions.length > 0 ? onAccountOptions[0] : "",
     receiptSent: false,
   });
   const [donorSearch, setDonorSearch] = useState("");
@@ -290,7 +292,7 @@ export default function DonationsManagementClient({
           amount: "",
           donorId: "",
           transactionTypeId: "",
-          onAccount: "General Fund",
+          onAccount: onAccountOptions[0] || "",
           receiptSent: false,
         });
         setDonorSearch("");
@@ -391,13 +393,7 @@ export default function DonationsManagementClient({
     }
   };
 
-  const onAccountOptions = [
-    "General Fund",
-    "Medical",
-    "Education",
-    "Emergency",
-    "Other",
-  ];
+  // Use onAccountOptions passed from server (real values from database)
   const hasActiveFilters =
     filters.donorId ||
     filters.transactionTypeId ||
@@ -985,7 +981,7 @@ export default function DonationsManagementClient({
                       amount: "",
                       donorId: "",
                       transactionTypeId: "",
-                      onAccount: "General Fund",
+                      onAccount: onAccountOptions[0] || "",
                       receiptSent: false,
                     });
                     setDonorSearch("");

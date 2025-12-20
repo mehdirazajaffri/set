@@ -13,6 +13,7 @@ import {
   ChevronLeft,
   ChevronRight,
   RotateCcw,
+  Filter,
 } from "lucide-react";
 import { toast } from "sonner";
 import Link from "next/link";
@@ -105,6 +106,7 @@ export default function DonationsManagementClient({
   const [donorSearch, setDonorSearch] = useState("");
   const [filters, setFilters] = useState(initialFilters);
   const [searchQuery, setSearchQuery] = useState(initialFilters.search || "");
+  const [showFilters, setShowFilters] = useState(false);
 
   const updateURL = (
     newFilters: typeof filters,
@@ -406,10 +408,35 @@ export default function DonationsManagementClient({
     filters.search;
 
   return (
-    <div className="flex h-[calc(100vh-8rem)] gap-6">
+    <div className="flex h-[calc(100vh-8rem)] flex-col gap-6 lg:flex-row">
+      {/* Mobile Filter Toggle Button */}
+      <button
+        onClick={() => setShowFilters(!showFilters)}
+        className="flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-4 py-2 text-slate-700 transition-colors hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700 lg:hidden"
+      >
+        <Filter className="h-4 w-4" />
+        <span>Filters</span>
+      </button>
+
       {/* Left Sidebar - Filters */}
-      <div className="w-80 flex-shrink-0 overflow-y-auto rounded-xl border border-slate-200 bg-white p-6 dark:border-slate-700 dark:bg-slate-800">
-        <div className="mb-6">
+      <div
+        className={`${
+          showFilters ? "block" : "hidden"
+        } fixed inset-0 z-40 overflow-y-auto bg-white p-6 dark:bg-slate-800 lg:relative lg:z-auto lg:block lg:w-80 lg:flex-shrink-0 lg:rounded-xl lg:border lg:border-slate-200 dark:lg:border-slate-700`}
+      >
+        {/* Mobile Close Button */}
+        <div className="mb-4 flex items-center justify-between lg:hidden">
+          <h2 className="text-lg font-semibold text-slate-900 dark:text-white">
+            Filters
+          </h2>
+          <button
+            onClick={() => setShowFilters(false)}
+            className="text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200"
+          >
+            <X className="h-5 w-5" />
+          </button>
+        </div>
+        <div className="mb-6 hidden lg:block">
           <h2 className="text-lg font-semibold text-slate-900 dark:text-white">
             Filters
           </h2>
@@ -557,7 +584,7 @@ export default function DonationsManagementClient({
       </div>
 
       {/* Main Content */}
-      <div className="flex flex-1 flex-col overflow-hidden rounded-xl border border-slate-200 bg-white dark:border-slate-700 dark:bg-slate-800">
+      <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-xl border border-slate-200 bg-white dark:border-slate-700 dark:bg-slate-800">
         {/* Header */}
         <div className="border-b border-slate-200 p-6 dark:border-slate-700">
           <div className="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
@@ -627,25 +654,26 @@ export default function DonationsManagementClient({
               Loading...
             </div>
           ) : (
-            <table className="w-full">
+            <div className="overflow-x-auto">
+              <table className="w-full min-w-[800px]">
               <thead className="sticky top-0 bg-slate-50 dark:bg-slate-900">
                 <tr>
-                  <th className="px-6 py-3 text-left text-xs font-semibold tracking-wider text-slate-500 uppercase dark:text-slate-400">
+                  <th className="px-3 py-3 text-left text-xs font-semibold tracking-wider text-slate-500 uppercase sm:px-6 dark:text-slate-400">
                     DATE
                   </th>
-                  <th className="px-6 py-3 text-left text-xs font-semibold tracking-wider text-slate-500 uppercase dark:text-slate-400">
+                  <th className="px-3 py-3 text-left text-xs font-semibold tracking-wider text-slate-500 uppercase sm:px-6 dark:text-slate-400">
                     DONOR
                   </th>
-                  <th className="px-6 py-3 text-left text-xs font-semibold tracking-wider text-slate-500 uppercase dark:text-slate-400">
+                  <th className="px-3 py-3 text-left text-xs font-semibold tracking-wider text-slate-500 uppercase sm:px-6 dark:text-slate-400">
                     AMOUNT
                   </th>
-                  <th className="px-6 py-3 text-left text-xs font-semibold tracking-wider text-slate-500 uppercase dark:text-slate-400">
+                  <th className="px-3 py-3 text-left text-xs font-semibold tracking-wider text-slate-500 uppercase sm:px-6 dark:text-slate-400">
                     RECEIPT NO
                   </th>
-                  <th className="px-6 py-3 text-left text-xs font-semibold tracking-wider text-slate-500 uppercase dark:text-slate-400">
+                  <th className="px-3 py-3 text-left text-xs font-semibold tracking-wider text-slate-500 uppercase sm:px-6 dark:text-slate-400">
                     RECEIPT SENT
                   </th>
-                  <th className="px-6 py-3 text-left text-xs font-semibold tracking-wider text-slate-500 uppercase dark:text-slate-400">
+                  <th className="px-3 py-3 text-left text-xs font-semibold tracking-wider text-slate-500 uppercase sm:px-6 dark:text-slate-400">
                     TYPE
                   </th>
                 </tr>
@@ -666,27 +694,31 @@ export default function DonationsManagementClient({
                       key={donation.id}
                       className="hover:bg-slate-50 dark:hover:bg-slate-900"
                     >
-                      <td className="px-6 py-4 text-sm whitespace-nowrap text-slate-900 dark:text-white">
+                      <td className="px-3 py-4 text-sm sm:px-6">
                         {new Date(donation.date).toLocaleDateString()}
                       </td>
-                      <td className="px-6 py-4 whitespace-nowrap">
+                      <td className="px-3 py-4 sm:px-6">
                         <Link
                           href={`/admin/donor-detail/${donation.donor.id}`}
                           className="font-medium text-slate-900 hover:text-slate-700 dark:text-white dark:hover:text-slate-300"
                         >
-                          {donation.donor.name}
+                          <div className="max-w-[150px] truncate">
+                            {donation.donor.name}
+                          </div>
                         </Link>
                       </td>
-                      <td className="px-6 py-4 text-sm font-medium whitespace-nowrap text-slate-900 dark:text-white">
+                      <td className="px-3 py-4 text-sm font-medium sm:px-6">
                         {Number(donation.amount).toLocaleString("en-US", {
                           minimumFractionDigits: 2,
                           maximumFractionDigits: 2,
                         })}
                       </td>
-                      <td className="px-6 py-4 text-sm whitespace-nowrap text-slate-500 dark:text-slate-400">
-                        {donation.receiptNo || "-"}
+                      <td className="px-3 py-4 text-sm sm:px-6">
+                        <div className="max-w-[100px] truncate text-slate-500 dark:text-slate-400">
+                          {donation.receiptNo || "-"}
+                        </div>
                       </td>
-                      <td className="px-6 py-4 whitespace-nowrap">
+                      <td className="px-3 py-4 sm:px-6">
                         <button
                           onClick={() =>
                             handleToggleReceiptSent(
@@ -699,17 +731,17 @@ export default function DonationsManagementClient({
                           {donation.receiptSent ? (
                             <span className="inline-flex items-center rounded-full bg-green-100 px-2.5 py-0.5 text-xs font-medium text-green-800 dark:bg-green-900 dark:text-green-200">
                               <CheckCircle2 className="mr-1 h-3 w-3" />
-                              Sent
+                              <span className="hidden sm:inline">Sent</span>
                             </span>
                           ) : (
                             <span className="inline-flex items-center rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-medium text-slate-800 dark:bg-slate-700 dark:text-slate-200">
                               <XCircle className="mr-1 h-3 w-3" />
-                              Not Sent
+                              <span className="hidden sm:inline">Not Sent</span>
                             </span>
                           )}
                         </button>
                       </td>
-                      <td className="px-6 py-4 whitespace-nowrap">
+                      <td className="px-3 py-4 sm:px-6">
                         <span className="inline-flex items-center rounded-full bg-blue-100 px-2.5 py-0.5 text-xs font-medium text-blue-800 dark:bg-blue-900 dark:text-blue-200">
                           {donation.transactionType.name}
                         </span>
@@ -719,18 +751,19 @@ export default function DonationsManagementClient({
                 )}
               </tbody>
             </table>
+            </div>
           )}
         </div>
 
         {/* Pagination */}
         {pagination.totalPages > 1 && (
-          <div className="flex items-center justify-between border-t border-slate-200 px-6 py-4 dark:border-slate-700">
+          <div className="flex flex-col items-center justify-between gap-4 border-t border-slate-200 px-4 py-4 sm:flex-row sm:px-6 dark:border-slate-700">
             <div className="text-sm text-slate-500 dark:text-slate-400">
               Showing {(pagination.page - 1) * pagination.limit + 1} to{" "}
               {Math.min(pagination.page * pagination.limit, pagination.total)}{" "}
               of {pagination.total} donations
             </div>
-            <div className="flex gap-2">
+            <div className="flex flex-wrap items-center justify-center gap-2">
               <button
                 onClick={() => handlePageChange(pagination.page - 1)}
                 disabled={pagination.page === 1}
@@ -783,7 +816,7 @@ export default function DonationsManagementClient({
       {/* Create Donation Modal */}
       {showCreateModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-          <div className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-xl bg-white p-6 dark:bg-slate-800">
+          <div className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-xl bg-white p-4 sm:p-6 dark:bg-slate-800">
             <div className="mb-6 flex items-center justify-between">
               <h2 className="text-2xl font-semibold text-slate-900 dark:text-white">
                 Add Donation
@@ -1008,7 +1041,7 @@ export default function DonationsManagementClient({
       {/* Import CSV Modal */}
       {showImportModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/50 p-4">
-          <div className="my-8 w-full max-w-2xl rounded-xl bg-white p-6 dark:bg-slate-800">
+          <div className="my-8 w-full max-w-2xl rounded-xl bg-white p-4 sm:p-6 dark:bg-slate-800">
             <div className="mb-6 flex items-center justify-between">
               <h2 className="text-xl font-semibold text-slate-900 dark:text-white">
                 Import Donations from CSV

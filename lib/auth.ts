@@ -23,29 +23,47 @@ export const authOptions: NextAuthOptions = {
           throw new Error("Email and password are required");
         }
 
-        const user = await prisma.user.findUnique({
-          where: { email: credentials.email },
-        });
+        try {
+          const user = await prisma.user.findUnique({
+            where: { email: credentials.email },
+          });
 
-        if (!user) {
-          throw new Error("Invalid email or password");
+          if (!user) {
+            throw new Error("Invalid email or password");
+          }
+
+          const isValid = await bcrypt.compare(
+            credentials.password,
+            user.passwordHash
+          );
+
+          if (!isValid) {
+            throw new Error("Invalid email or password");
+          }
+
+          return {
+            id: user.id,
+            email: user.email,
+            name: user.name,
+            role: user.role,
+          };
+        } catch (error) {
+          // Handle database connection errors
+          if (
+            error instanceof Error &&
+            (error.message.includes("Can't reach database server") ||
+              error.message.includes("P1001") ||
+              error.message.includes("connection") ||
+              error.message.includes("ECONNREFUSED"))
+          ) {
+            console.error("Database connection error:", error);
+            throw new Error(
+              "Database connection failed. Please check your DATABASE_URL environment variable."
+            );
+          }
+          // Re-throw other errors
+          throw error;
         }
-
-        const isValid = await bcrypt.compare(
-          credentials.password,
-          user.passwordHash
-        );
-
-        if (!isValid) {
-          throw new Error("Invalid email or password");
-        }
-
-        return {
-          id: user.id,
-          email: user.email,
-          name: user.name,
-          role: user.role,
-        };
       },
     }),
   ],

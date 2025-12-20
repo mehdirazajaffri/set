@@ -14,6 +14,7 @@ import {
   ChevronLeft,
   ChevronRight,
   RotateCcw,
+  Filter,
 } from "lucide-react";
 import Link from "next/link";
 import { toast } from "sonner";
@@ -82,6 +83,7 @@ export default function DonorsManagementClient({
   });
   const [filters, setFilters] = useState(initialFilters);
   const [searchQuery, setSearchQuery] = useState(initialFilters.search);
+  const [showFilters, setShowFilters] = useState(false);
 
   const updateURL = (
     newFilters: typeof filters,
@@ -364,10 +366,35 @@ export default function DonorsManagementClient({
     filters.lastDonationBefore;
 
   return (
-    <div className="flex h-[calc(100vh-8rem)] gap-6">
+    <div className="flex h-[calc(100vh-8rem)] flex-col gap-6 lg:flex-row">
+      {/* Mobile Filter Toggle Button */}
+      <button
+        onClick={() => setShowFilters(!showFilters)}
+        className="flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-4 py-2 text-slate-700 transition-colors hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700 lg:hidden"
+      >
+        <Filter className="h-4 w-4" />
+        <span>Filters</span>
+      </button>
+
       {/* Left Sidebar - Filters */}
-      <div className="w-80 flex-shrink-0 overflow-y-auto rounded-xl border border-slate-200 bg-white p-6 dark:border-slate-700 dark:bg-slate-800">
-        <div className="mb-6">
+      <div
+        className={`${
+          showFilters ? "block" : "hidden"
+        } fixed inset-0 z-40 overflow-y-auto bg-white p-6 dark:bg-slate-800 lg:relative lg:z-auto lg:block lg:w-80 lg:flex-shrink-0 lg:rounded-xl lg:border lg:border-slate-200 dark:lg:border-slate-700`}
+      >
+        {/* Mobile Close Button */}
+        <div className="mb-4 flex items-center justify-between lg:hidden">
+          <h2 className="text-lg font-semibold text-slate-900 dark:text-white">
+            Filters
+          </h2>
+          <button
+            onClick={() => setShowFilters(false)}
+            className="text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200"
+          >
+            <X className="h-5 w-5" />
+          </button>
+        </div>
+        <div className="mb-6 hidden lg:block">
           <h2 className="text-lg font-semibold text-slate-900 dark:text-white">
             Filters
           </h2>
@@ -464,7 +491,7 @@ export default function DonorsManagementClient({
       </div>
 
       {/* Main Content */}
-      <div className="flex flex-1 flex-col overflow-hidden rounded-xl border border-slate-200 bg-white dark:border-slate-700 dark:bg-slate-800">
+      <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-xl border border-slate-200 bg-white dark:border-slate-700 dark:bg-slate-800">
         {/* Header */}
         <div className="border-b border-slate-200 p-6 dark:border-slate-700">
           <div className="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
@@ -534,25 +561,26 @@ export default function DonorsManagementClient({
               Loading...
             </div>
           ) : (
-            <table className="w-full">
+            <div className="overflow-x-auto">
+              <table className="w-full min-w-[640px]">
               <thead className="sticky top-0 bg-slate-50 dark:bg-slate-900">
                 <tr>
-                  <th className="px-6 py-3 text-left text-xs font-semibold tracking-wider text-slate-500 uppercase dark:text-slate-400">
+                  <th className="px-3 py-3 text-left text-xs font-semibold tracking-wider text-slate-500 uppercase sm:px-6 dark:text-slate-400">
                     NAME
                   </th>
-                  <th className="px-6 py-3 text-left text-xs font-semibold tracking-wider text-slate-500 uppercase dark:text-slate-400">
+                  <th className="px-3 py-3 text-left text-xs font-semibold tracking-wider text-slate-500 uppercase sm:px-6 dark:text-slate-400">
                     EMAIL
                   </th>
-                  <th className="px-6 py-3 text-left text-xs font-semibold tracking-wider text-slate-500 uppercase dark:text-slate-400">
+                  <th className="px-3 py-3 text-left text-xs font-semibold tracking-wider text-slate-500 uppercase sm:px-6 dark:text-slate-400">
                     COUNTRY
                   </th>
-                  <th className="px-6 py-3 text-left text-xs font-semibold tracking-wider text-slate-500 uppercase dark:text-slate-400">
+                  <th className="px-3 py-3 text-left text-xs font-semibold tracking-wider text-slate-500 uppercase sm:px-6 dark:text-slate-400">
                     TOTAL DONATED
                   </th>
-                  <th className="px-6 py-3 text-left text-xs font-semibold tracking-wider text-slate-500 uppercase dark:text-slate-400">
+                  <th className="px-3 py-3 text-left text-xs font-semibold tracking-wider text-slate-500 uppercase sm:px-6 dark:text-slate-400">
                     DONATIONS
                   </th>
-                  <th className="px-6 py-3 text-right text-xs font-semibold tracking-wider text-slate-500 uppercase dark:text-slate-400">
+                  <th className="px-3 py-3 text-right text-xs font-semibold tracking-wider text-slate-500 uppercase sm:px-6 dark:text-slate-400">
                     ACTIONS
                   </th>
                 </tr>
@@ -573,7 +601,7 @@ export default function DonorsManagementClient({
                       key={donor.id}
                       className="hover:bg-slate-50 dark:hover:bg-slate-900"
                     >
-                      <td className="px-6 py-4 whitespace-nowrap">
+                      <td className="px-3 py-4 sm:px-6">
                         <Link
                           href={`/admin/donor-detail/${donor.id}`}
                           className="font-medium text-slate-900 hover:text-slate-700 dark:text-white dark:hover:text-slate-300"
@@ -581,24 +609,28 @@ export default function DonorsManagementClient({
                           {donor.name}
                         </Link>
                       </td>
-                      <td className="px-6 py-4 text-sm whitespace-nowrap text-slate-500 dark:text-slate-400">
-                        {donor.emailAddress || "-"}
+                      <td className="px-3 py-4 text-sm sm:px-6">
+                        <div className="max-w-[200px] truncate text-slate-500 dark:text-slate-400">
+                          {donor.emailAddress || "-"}
+                        </div>
                       </td>
-                      <td className="px-6 py-4 text-sm whitespace-nowrap text-slate-500 dark:text-slate-400">
-                        {donor.country}
+                      <td className="px-3 py-4 text-sm sm:px-6">
+                        <div className="max-w-[120px] truncate text-slate-500 dark:text-slate-400">
+                          {donor.country}
+                        </div>
                       </td>
-                      <td className="px-6 py-4 text-sm font-medium whitespace-nowrap text-slate-900 dark:text-white">
+                      <td className="px-3 py-4 text-sm font-medium sm:px-6">
                         {Number(donor.totalDonated).toLocaleString("en-US", {
                           minimumFractionDigits: 2,
                           maximumFractionDigits: 2,
                         })}
                       </td>
-                      <td className="px-6 py-4 whitespace-nowrap">
+                      <td className="px-3 py-4 sm:px-6">
                         <span className="inline-flex items-center rounded-full bg-blue-100 px-2.5 py-0.5 text-xs font-medium text-blue-800 dark:bg-blue-900 dark:text-blue-200">
                           {donor._count.donations}
                         </span>
                       </td>
-                      <td className="px-6 py-4 text-right text-sm font-medium whitespace-nowrap">
+                      <td className="px-3 py-4 text-right text-sm font-medium sm:px-6">
                         <div className="flex justify-end gap-2">
                           <Link
                             href={`/admin/donor-detail/${donor.id}`}
@@ -619,18 +651,19 @@ export default function DonorsManagementClient({
                 )}
               </tbody>
             </table>
+            </div>
           )}
         </div>
 
         {/* Pagination */}
         {pagination.totalPages > 1 && (
-          <div className="flex items-center justify-between border-t border-slate-200 px-6 py-4 dark:border-slate-700">
+          <div className="flex flex-col items-center justify-between gap-4 border-t border-slate-200 px-4 py-4 sm:flex-row sm:px-6 dark:border-slate-700">
             <div className="text-sm text-slate-500 dark:text-slate-400">
               Showing {(pagination.page - 1) * pagination.limit + 1} to{" "}
               {Math.min(pagination.page * pagination.limit, pagination.total)}{" "}
               of {pagination.total} donors
             </div>
-            <div className="flex gap-2">
+            <div className="flex flex-wrap items-center justify-center gap-2">
               <button
                 onClick={() => handlePageChange(pagination.page - 1)}
                 disabled={pagination.page === 1}
@@ -683,7 +716,7 @@ export default function DonorsManagementClient({
       {/* Create Donor Modal */}
       {showCreateModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/50 p-4">
-          <div className="my-8 w-full max-w-2xl rounded-xl bg-white p-6 dark:bg-slate-800">
+          <div className="my-8 w-full max-w-2xl rounded-xl bg-white p-4 sm:p-6 dark:bg-slate-800">
             <div className="mb-6 flex items-center justify-between">
               <h2 className="text-xl font-semibold text-slate-900 dark:text-white">
                 Add New Donor
@@ -831,7 +864,7 @@ export default function DonorsManagementClient({
       {/* Import CSV Modal */}
       {showImportModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/50 p-4">
-          <div className="my-8 w-full max-w-2xl rounded-xl bg-white p-6 dark:bg-slate-800">
+          <div className="my-8 w-full max-w-2xl rounded-xl bg-white p-4 sm:p-6 dark:bg-slate-800">
             <div className="mb-6 flex items-center justify-between">
               <h2 className="text-xl font-semibold text-slate-900 dark:text-white">
                 Import Donors from CSV

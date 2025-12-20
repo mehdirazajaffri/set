@@ -24,13 +24,20 @@ export default function LoginPage() {
       });
 
       if (result?.error) {
-        setError("Invalid email or password");
+        // Show the actual error message (could be database connection error)
+        setError(
+          result.error === "Database connection failed. Please check your DATABASE_URL environment variable."
+            ? result.error
+            : "Invalid email or password"
+        );
       } else {
         router.push("/admin/dashboard");
         router.refresh();
       }
-    } catch {
-      setError("An error occurred. Please try again.");
+    } catch (err) {
+      const errorMessage =
+        err instanceof Error ? err.message : "An error occurred. Please try again.";
+      setError(errorMessage);
     } finally {
       setLoading(false);
     }

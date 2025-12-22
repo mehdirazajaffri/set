@@ -9,6 +9,7 @@ import {
 } from "@/lib/validators";
 import { prisma } from "@/lib/prisma";
 import { getFinancialYear, generateReceiptNo } from "@/lib/date-utils";
+import { Prisma } from "@prisma/client";
 
 export async function POST(req: NextRequest) {
   try {
@@ -96,7 +97,7 @@ export async function GET(req: NextRequest) {
     );
     const pagination = paginationSchema.parse(Object.fromEntries(searchParams));
 
-    const where: any = {};
+    const where: Prisma.DonationWhereInput = {};
 
     if (filters.donorId) {
       where.donorId = filters.donorId;
